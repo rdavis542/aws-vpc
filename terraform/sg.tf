@@ -140,13 +140,17 @@ resource "aws_security_group" "bastion" {
   description = "Security group for bastion/jump hosts"
   vpc_id      = aws_vpc.main.id
 
-  # SSH from specific IPs
-  ingress {
-    description = "SSH access"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = var.allowed_ssh_cidr_blocks
+  # SSH from specific IPs. No rule is created when the list is empty, because
+  # a rule without sources shows up as a change in every plan.
+  dynamic "ingress" {
+    for_each = length(var.allowed_ssh_cidr_blocks) > 0 ? [1] : []
+    content {
+      description = "SSH access"
+      from_port   = 22
+      to_port     = 22
+      protocol    = "tcp"
+      cidr_blocks = var.allowed_ssh_cidr_blocks
+    }
   }
 
   # Allow all outbound traffic
@@ -189,5 +193,15 @@ resource "aws_security_group" "internal_ssh" {
   tags = {
     Name = "internal-ssh-sg"
     Tier = "management"
+  }
+}
+
+# Default security group - managed with no rules so that anything launched
+# without an explicit security group gets no network access
+resource "aws_default_security_group" "default" {
+  vpc_id = aws_vpc.main.id
+
+  tags = {
+    Name = "default-sg-no-rules"
   }
 }
