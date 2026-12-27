@@ -52,12 +52,18 @@ resource "aws_iam_role_policy" "vpc_flow_logs" {
     Statement = [
       {
         Action = [
-          "logs:CreateLogGroup",
           "logs:CreateLogStream",
           "logs:PutLogEvents",
-          "logs:DescribeLogGroups",
           "logs:DescribeLogStreams"
         ]
+        Effect = "Allow"
+        Resource = [
+          aws_cloudwatch_log_group.vpc_flow_logs.arn,
+          "${aws_cloudwatch_log_group.vpc_flow_logs.arn}:*"
+        ]
+      },
+      {
+        Action   = "logs:DescribeLogGroups"
         Effect   = "Allow"
         Resource = "*"
       }

@@ -91,3 +91,19 @@ resource "aws_vpc_endpoint" "s3_private_endpoint" {
     Name = "s3-vpc-endpoint"
   }
 }
+
+# DynamoDB gateway endpoint (no charge)
+resource "aws_vpc_endpoint" "dynamodb_private_endpoint" {
+  vpc_id       = aws_vpc.main.id
+  service_name = "com.amazonaws.${var.region}.dynamodb"
+
+  route_table_ids = [
+    aws_route_table.private_route_table_a.id,
+    aws_route_table.private_route_table_b.id,
+    aws_route_table.private_route_table_c.id
+  ]
+
+  tags = {
+    Name = "dynamodb-vpc-endpoint"
+  }
+}

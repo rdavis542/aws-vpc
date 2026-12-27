@@ -11,6 +11,16 @@ resource "aws_network_acl" "public" {
   ]
 
   # Inbound Rules
+  # Deny RDP, which the ephemeral port range in rule 140 would otherwise allow
+  ingress {
+    protocol   = "tcp"
+    rule_no    = 90
+    action     = "deny"
+    cidr_block = "0.0.0.0/0"
+    from_port  = 3389
+    to_port    = 3389
+  }
+
   ingress {
     protocol   = "tcp"
     rule_no    = 100
